@@ -705,7 +705,9 @@ def add_candidate(election_id):
     if not election:
         return jsonify({'error': 'Election not found'}), 404
     
-    if datetime.utcnow() >= election.start_time:
+    now = get_ist_now().replace(tzinfo=None)
+    start_time = election.start_time.replace(tzinfo=None) if election.start_time else None
+    if start_time and now >= start_time:
         return jsonify({'error': 'Cannot add candidates after election starts'}), 400
     
     if not data.get('name'):
@@ -743,12 +745,15 @@ def cast_vote(election_id):
         return jsonify({'error': 'Election not found'}), 404
     
     # Check if election is active and within time bounds
-    now = datetime.utcnow()
+    now = get_ist_now().replace(tzinfo=None)     
+    start_time = election.start_time.replace(tzinfo=None) if election.start_time else None     
+    end_time = election.end_time.replace(tzinfo=None) if election.end_time else None
+    
     if not election.is_active:
         return jsonify({'error': 'Election is not active'}), 400
-    if now < election.start_time:
+    if start_time and now < start_time:
         return jsonify({'error': 'Election has not started yet'}), 400
-    if now > election.end_time:
+    if end_time and now > end_time:
         return jsonify({'error': 'Election has ended'}), 400
     
     # Check if user has already voted
