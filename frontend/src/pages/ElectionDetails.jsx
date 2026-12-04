@@ -92,12 +92,16 @@ const ElectionDetails = () => {
         return election.is_active && now >= startTime && now <= endTime && !hasVoted;
     };
 
-    const getWinner = () => {
+       const getWinner = () => {
         if (!results?.results?.length || results.total_votes === 0) return null;
         const winner = results.results.reduce((prev, current) => {
             return (prev.votes > current.votes) ? prev : current;
         }, results.results[0]);
         if (winner.votes === 0) return null;
+
+        const tieCount = results.results.filter(r => r.votes === winner.votes).length;
+        if (tieCount > 1) return null;
+
         return winner;
     };
 
