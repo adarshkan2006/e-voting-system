@@ -68,6 +68,8 @@ const Results = () => {
 
     // Don't declare a winner if the highest vote count is 0
     if (winner.votes === 0) return null;
+    const tieCount = electionResults.results.filter(r => r.votes === winner.votes).length;
+    if (tieCount > 1) return null;
 
     return winner;
   };
