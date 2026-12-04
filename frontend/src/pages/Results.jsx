@@ -58,20 +58,25 @@ const Results = () => {
   };
 
   const getWinner = (electionResults) => {
-    if (!electionResults?.results?.length) return null;
-    // Don't declare a winner if no votes were cast
-    if (electionResults.total_votes === 0) return null;
+    if (!electionResults?.results?.length || electionResults.total_votes === 0) return null;
 
-    const winner = electionResults.results.reduce((prev, current) => {
-      return (prev.votes > current.votes) ? prev : current;
-    }, electionResults.results[0]);
+    const maxVotes = Math.max(...electionResults.results.map(r => r.votes));
+    if (maxVotes === 0) return null;
 
-    // Don't declare a winner if the highest vote count is 0
-    if (winner.votes === 0) return null;
-    const tieCount = electionResults.results.filter(r => r.votes === winner.votes).length;
-    if (tieCount > 1) return null;
+    const topCandidates = electionResults.results.filter(r => r.votes === maxVotes);
 
-    return winner;
+    if (topCandidates.length > 1) {
+      return {
+        votes: maxVotes,
+        candidate: {
+          id: null,
+          name: `Tie: ${topCandidates.map(c => c.candidate.name).join(', ')}`,
+          party: 'Joint Winners'
+        }
+      };
+    }
+
+    return topCandidates[0];
   };
 
   if (loading) {
